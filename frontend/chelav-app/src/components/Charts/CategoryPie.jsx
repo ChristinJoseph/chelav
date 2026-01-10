@@ -1,20 +1,35 @@
-import { PieChart, Pie, Cell } from "recharts";
+import { PieChart, Pie, Tooltip } from "recharts";
 
-const data = [
-  { name: "Food", value: 400 },
-  { name: "Travel", value: 300 },
-  { name: "Rent", value: 500 },
-];
+export default function CategoryPie({ expenses = [] }) {
 
-export default function CategoryPie() {
+ const categoryMap = {};
+
+  expenses.forEach(e => {
+    if (!e.category) return;
+
+    categoryMap[e.category] =
+      (categoryMap[e.category] || 0) + e.amount;
+  });
+
+    const data = Object.keys(categoryMap).map(category => ({
+    name: category,
+    value: categoryMap[category],
+  }));
+
   return (
     <div className="bg-white p-5 rounded-lg shadow ">
       <h3 className="font-semibold text-2xl mb-4 text-center">Category Breakdown</h3>
+
+      {data.length === 0 ? (
+        <p className="text-gray-500 text-sm">No data yet</p>
+      ) : (
       <div className="flex justify-center">
        <PieChart width={300} height={250} >
          <Pie data={data} dataKey="value" outerRadius={80} />
+         <Tooltip />
        </PieChart>
        </div>
+      )}
     </div>
   );
 }
